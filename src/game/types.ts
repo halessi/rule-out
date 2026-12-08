@@ -58,10 +58,21 @@ export interface CaseAction {
   time_s?: number;
   delay_s?: number;
   effect?: Effect;
+  /** When the effect lands: when the action finishes (default) or when its result arrives. */
+  effectAt?: 'done' | 'result';
   /** Why this class was chosen; shown in the debrief. */
   why?: string;
   /** Uncertain clinical claim for the reviewer. Never shown to players. */
   flag?: string;
+  /** Conditional outcomes, checked in order; the first that matches overrides the base. */
+  when?: {
+    severityGte?: number;
+    /** All of these actions are complete (results back) before this one. */
+    done?: string[];
+    /** None of these actions is complete (results back) before this one. */
+    notDone?: string[];
+    override: Partial<Omit<CaseAction, 'when' | 'ifSeverityGte'>>;
+  }[];
   /** Different outcome once severity is at or above a threshold (e.g. lysis once hypotensive). */
   ifSeverityGte?: { threshold: number; override: Partial<Omit<CaseAction, 'ifSeverityGte'>> };
 }
@@ -111,6 +122,8 @@ export interface CaseSheet {
   /** Clock time (game seconds) of a clean, well-paced run. */
   parClock_s: number;
   teaching: string;
+  /** Case-level questions for the clinical reviewer. Never shown to players. */
+  reviewFlags?: string[];
 }
 
 export interface LogEntry {

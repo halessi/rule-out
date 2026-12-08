@@ -2,15 +2,17 @@ import '@fontsource/zilla-slab/latin-600.css';
 import '@fontsource/nunito/latin-400.css';
 import '@fontsource/nunito/latin-700.css';
 import './style.css';
-import caseSheet from './cases/case-001.json';
-import type { CaseSheet } from './game/types.ts';
+import { CASES, caseByNumber } from './cases/index.ts';
 import { App } from './ui/app.ts';
 import { GAME_NAME } from './config.ts';
 
 document.title = GAME_NAME;
 const t0 = performance.now();
 const root = document.getElementById('app')!;
-const sheet = caseSheet as unknown as CaseSheet;
+const params = new URLSearchParams(location.search);
+const fromHash = /^#case-(\d+)$/.exec(location.hash)?.[1];
+const sheet = caseByNumber(Number(fromHash ?? params.get('case') ?? 1)) ?? CASES[0];
+window.addEventListener('hashchange', () => location.reload());
 
 async function boot() {
   const { Stage, hasWebGL } = await import('./scene/stage.ts');

@@ -37,6 +37,7 @@ export const CATALOGUE: CatalogueEntry[] = [
     ['ex_legs', 'Examine the legs', 1 * MIN, 0, 'No swelling or tenderness. Pulses present.'],
     ['ex_neuro', 'Quick neurological exam', 2 * MIN, 0, 'Alert and oriented. No focal deficit.'],
     ['ex_skin', 'Check skin, perfusion and capillary refill', 1 * MIN, 0, 'Warm peripheries. Capillary refill under 2 seconds.'],
+    ['ex_rectal', 'Rectal examination', 2 * MIN, 0, 'Brown stool on the glove. No blood or masses.'],
   ]),
   ...rows('exam', ['stethoscope'], [
     ['ex_heart', 'Listen to the heart', 1 * MIN, 0, 'Heart sounds normal. No murmurs.'],
@@ -107,7 +108,7 @@ export const CATALOGUE: CatalogueEntry[] = [
     ['lab_ua', 'Urinalysis with microscopy', 2 * MIN, LAB_STD, 'No cells, casts or crystals.', ['urinalysis']],
     ['lab_urine_na', 'Urine sodium and osmolality', 2 * MIN, LAB_STD, 'Urine Na 60 mmol/L, osmolality 450.'],
     ['lab_bhcg', 'Serum beta-hCG', LAB_DRAW, LAB_STD, 'Negative.', ['quantitative hcg']],
-    ['lab_csf', 'CSF analysis (after lumbar puncture)', 1 * MIN, LAB_STD, 'Clear. No cells, normal protein and glucose.'],
+    ['lab_csf', 'CSF analysis (after lumbar puncture)', 1 * MIN, LAB_STD, 'No CSF sample. Do a lumbar puncture first.'],
     ['lab_ascitic', 'Ascitic fluid analysis', 1 * MIN, LAB_STD, 'No fluid sample available.'],
     ['lab_pleural', 'Pleural fluid analysis', 1 * MIN, LAB_STD, 'No fluid sample available.'],
     ['lab_hiv', 'HIV test', LAB_DRAW, LAB_SLOW, 'Negative.'],
@@ -181,6 +182,10 @@ export const CATALOGUE: CatalogueEntry[] = [
     ['tx_mag', 'IV magnesium sulfate', 2 * MIN, 0, 'Magnesium running.'],
     ['tx_abx_broad', 'Broad-spectrum IV antibiotics', 2 * MIN, 0, 'Antibiotics given.', ['antibiotics', 'pip tazo', 'ceftriaxone']],
     ['tx_abx_cap', 'Community-acquired pneumonia antibiotics', 2 * MIN, 0, 'Antibiotics given.', ['cap antibiotics']],
+    ['tx_abx_meningitis', 'Ceftriaxone + vancomycin (meningitic doses)', 2 * MIN, 0, 'Antibiotics given.', ['meningitis antibiotics', 'ceftriaxone vancomycin']],
+    ['tx_ceftriaxone', 'IV ceftriaxone 1 g', 1 * MIN, 0, 'Ceftriaxone given.', ['rocephin']],
+    ['tx_acyclovir', 'IV acyclovir', 2 * MIN, 0, 'Acyclovir running.', ['aciclovir', 'antiviral']],
+    ['tx_dexamethasone', 'IV dexamethasone', 1 * MIN, 0, 'Dexamethasone given.', ['dex', 'decadron']],
     ['tx_noradrenaline', 'Noradrenaline (norepinephrine) infusion', 3 * MIN, 0, 'Vasopressor running.', ['norepinephrine', 'levophed', 'pressor']],
     ['tx_adrenaline_im', 'IM adrenaline (epinephrine)', 1 * MIN, 0, 'Adrenaline given.', ['epinephrine', 'epipen']],
     ['tx_insulin', 'IV insulin infusion', 2 * MIN, 0, 'Insulin infusion running.', ['insulin drip']],
@@ -223,6 +228,7 @@ export const CATALOGUE: CatalogueEntry[] = [
     ['pr_cardioversion', 'Synchronised cardioversion', 5 * MIN, 0, 'Cardioversion performed.', ['dccv']],
     ['pr_pacing', 'Transcutaneous pacing', 4 * MIN, 0, 'Pacing pads on.'],
     ['pr_paracentesis', 'Diagnostic paracentesis', 10 * MIN, 0, 'Paracentesis performed.'],
+    ['pr_endoscopy', 'Urgent upper endoscopy (calls GI)', 3 * MIN, 60 * MIN, 'No bleeding source found.', ['ogd', 'egd', 'scope']],
   ]),
 
   // ── Consults ────────────────────────────────────────────────────────

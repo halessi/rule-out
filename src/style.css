@@ -206,3 +206,8 @@ button.primary.big { font-size: 1.05rem; padding: 13px 26px; }
   .rank-row { grid-template-columns: repeat(2, 1fr); }
   .disclaimer { left: 8px; right: 8px; text-align: center; bottom: 4px; font-size: 0.62rem; }
 }
+
+.case-picker { display: flex; gap: 6px; align-items: center; justify-content: center; flex-wrap: wrap; }
+.case-picker small { color: var(--muted); margin-right: 4px; }
+.case-picker button { background: var(--slate); border: 1px solid var(--line); border-radius: 99px; padding: 4px 12px; cursor: pointer; }
+.case-picker button.on { border-color: var(--warm); color: var(--warm); }

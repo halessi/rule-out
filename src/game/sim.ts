@@ -11,6 +11,7 @@ export interface Resolved {
   time_s: number;
   delay_s: number;
   effect?: Effect;
+  effectAt: 'done' | 'result';
   why?: string;
   repeat: boolean;
   authored: boolean;
@@ -36,7 +37,9 @@ export interface Done {
   why?: string;
 }
 
-interface Pending extends Delivered {}
+interface Pending extends Delivered {
+  effect?: Effect;
+}
 
 export type SimStatus = 'running' | 'crashed' | 'committed';
 
@@ -71,6 +74,11 @@ export class Sim {
     return this.log.some((l) => l.id === id);
   }
 
+  /** Done and, for labs and imaging, its result is back. */
+  completed(id: string): boolean {
+    return this.delivered.some((d) => d.id === id);
+  }
+
   resolve(id: string): Resolved {
     const entry = BY_ID[id];
     if (!entry) throw new Error(`Unknown action ${id}`);
@@ -78,6 +86,13 @@ export class Sim {
     if (ca?.ifSeverityGte && this.severity >= ca.ifSeverityGte.threshold) {
       ca = { ...ca, ...ca.ifSeverityGte.override };
     }
+    const match = ca?.when?.find(
+      (w) =>
+        (w.severityGte === undefined || this.severity >= w.severityGte) &&
+        (w.done ?? []).every((d) => this.completed(d)) &&
+        !(w.notDone ?? []).some((d) => this.completed(d)),
+    );
+    if (ca && match) ca = { ...ca, ...match.override };
     const repeat = this.has(id);
     const fallbackCls: ActionClass = entry.category === 'history' || entry.category === 'exam' ? 'neutral' : 'wasted';
     return {
@@ -87,6 +102,7 @@ export class Sim {
       time_s: ca?.time_s ?? entry.time_s,
       delay_s: ca?.delay_s ?? entry.delay_s,
       effect: repeat ? undefined : ca?.effect,
+      effectAt: ca?.effectAt ?? 'done',
       why: repeat ? 'Repeated an action already done.' : ca?.why,
       repeat,
       authored: !!ca,
@@ -111,7 +127,11 @@ export class Sim {
       if (this.clock >= nextReady) {
         const ready = this.pending.filter((p) => p.readyAt <= this.clock);
         this.pending = this.pending.filter((p) => p.readyAt > this.clock);
-        for (const p of ready) this.deliver(p);
+        for (const p of ready) {
+          this.applyEffect(p.effect);
+          const { effect: _e, ...d } = p;
+          this.deliver(d);
+        }
       }
     }
   }
@@ -137,10 +157,12 @@ export class Sim {
     this.done.push({ index: this.done.length, id, label: r.entry.label, clock_s: orderedAt, cls: r.cls, why: r.why });
     this.advanceTo(orderedAt + r.time_s);
     if (this.status !== 'running') return r;
-    this.applyEffect(r.effect);
-    const d: Delivered = {
+    const late = r.effectAt === 'result' && r.delay_s > 0;
+    if (!late) this.applyEffect(r.effect);
+    const d: Pending = {
       id, label: r.entry.label, result: r.result, orderedAt, readyAt: this.clock + r.delay_s, category: r.entry.category, delayed: r.delay_s > 0,
     };
+    if (late) d.effect = r.effect;
     if (r.delay_s > 0) this.pending.push(d);
     else this.deliver(d);
     return r;

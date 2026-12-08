@@ -8,6 +8,7 @@ import type { Pickable } from '../scene/bay.ts';
 import type { Stage } from '../scene/stage.ts';
 import { DISCLAIMER, GAME_NAME } from '../config.ts';
 import { ICONS } from './icons.ts';
+import { CASES } from '../cases/index.ts';
 
 type PanelId = Pickable | 'orders' | 'results' | 'journal' | 'commit' | null;
 
@@ -139,6 +140,17 @@ export class App {
     );
   }
 
+  /** Preview builds only: switch between draft cases. */
+  private casePicker(): HTMLElement {
+    const row = h('div', { class: 'case-picker' }, h('small', {}, 'Preview: switch case'));
+    for (const c of CASES) {
+      const b = h('button', { class: c.n === this.sheet.n ? 'on' : '' }, `${c.n}${c.status === 'draft' ? ' (draft)' : ''}`);
+      b.addEventListener('click', () => { location.hash = `case-${c.n}`; });
+      row.append(b);
+    }
+    return row;
+  }
+
   private showTriage(): void {
     const btn = h('button', { class: 'primary big' }, 'Take the case');
     const modal = h('div', { class: 'modal' },
@@ -146,6 +158,7 @@ export class App {
         this.triageCard(),
         h('p', { class: 'modal-help' }, 'What do you want to do next? Click things in the bay, or type orders at the computer. The clock starts when you take the case.'),
         btn,
+        import.meta.env.VITE_PREVIEW ? this.casePicker() : null,
       ),
     );
     btn.addEventListener('click', () => {
